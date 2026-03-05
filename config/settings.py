@@ -45,6 +45,29 @@ class Settings(BaseSettings):
     SECRET_KEY: str = "your-secret-key-change-in-production"
     ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
+
+    # Integration Adapters (Phase 6)
+    IMANAGE_CLIENT_ID: Optional[str] = None
+    IMANAGE_CLIENT_SECRET: Optional[str] = None
+    IMANAGE_BASE_URL: Optional[str] = None
+
+    NETDOCUMENTS_API_KEY: Optional[str] = None
+    NETDOCUMENTS_BASE_URL: Optional[str] = None
+
+    RELATIVITY_USERNAME: Optional[str] = None
+    RELATIVITY_PASSWORD: Optional[str] = None
+    RELATIVITY_BASE_URL: Optional[str] = None
+
+    WESTLAW_API_KEY: Optional[str] = None
+    LEXISNEXIS_API_KEY: Optional[str] = None
+
+    # Observability (Phase 7)
+    PROMETHEUS_ENABLED: bool = True
+    GRAFANA_URL: str = "http://localhost:3000"
+    ELASTICSEARCH_HOST: Optional[str] = "localhost"
+    ELASTICSEARCH_PORT: int = 9200
+    ENABLE_PII_REDACTION: bool = True
+    ALERTMANAGER_URL: str = "http://localhost:9093"
     
     class Config:
         env_file = ".env"

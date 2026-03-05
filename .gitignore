@@ -81,3 +81,15 @@ htmlcov/
 # Windows
 Thumbs.db
 *.lnk
+
+# Node modules
+node_modules/
+
+# Web frontend node modules
+/web/node_modules/
+
+# Next.js build artifacts
+.next/
+out/
+*.chunk.js
+*.chunk.css

@@ -212,6 +212,19 @@ class TrainingDataset(Base):
     path = Column(String(512))  # S3/MinIO path
     created_at = Column(DateTime, default=datetime.utcnow)
 
+class ExternalConnector(Base):
+    __tablename__ = "external_connectors"
+
+    id = Column(Integer, primary_key=True, index=True)
+    name = Column(String(255), index=True)  # e.g. imanager, relativity
+    organization_id = Column(Integer, ForeignKey("organizations.id"))
+    config = Column(JSON, default={})  # encrypted connection metadata
+    is_active = Column(Boolean, default=True)
+    created_at = Column(DateTime, default=datetime.utcnow)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+    organization = relationship("Organization", backref="connectors")
+
 class AuditLog(Base):
     __tablename__ = "audit_logs"
     
