@@ -1,0 +1,28 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+rule_files:
+  - "alerts.yml"
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets:
+          - alertmanager:9093
+
+scrape_configs:
+  - job_name: 'legal-llm-serving'
+    static_configs:
+      - targets: ['localhost:8000']  # FastAPI app
+    metrics_path: '/metrics'
+
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+
+  # Add more jobs for other services like database, etc.
+  # - job_name: 'postgres'
+  #   static_configs:
+  #     - targets: ['localhost:5432']
+  #   metrics_path: '/metrics'  # If postgres exporter is used

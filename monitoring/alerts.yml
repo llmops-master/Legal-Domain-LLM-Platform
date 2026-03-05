@@ -1,0 +1,38 @@
+groups:
+  - name: legal-llm-alerts
+    rules:
+      - alert: HighRequestLatency
+        expr: histogram_quantile(0.95, rate(serving_request_latency_seconds_bucket[5m])) > 5
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High request latency detected"
+          description: "95th percentile request latency is {{ $value }}s"
+
+      - alert: HighErrorRate
+        expr: rate(serving_requests_total{status="failed"}[5m]) / rate(serving_requests_total[5m]) > 0.1
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "High error rate detected"
+          description: "Error rate is {{ $value }}"
+
+      - alert: HighHallucinationRate
+        expr: rate(hallucination_rate[5m]) > 0.2
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High hallucination rate detected"
+          description: "Hallucination rate is {{ $value }}"
+
+      - alert: LowModelPerformance
+        expr: model_performance_score < 0.7
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Low model performance score"
+          description: "Model performance score is {{ $value }}"
