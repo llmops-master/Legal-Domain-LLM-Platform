@@ -1,0 +1,55 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "legal-llm.fullname" . }}-serving
+  labels:
+    {{- include "legal-llm.labels" . | nindent 4 }}
+    app: serving
+spec:
+  replicas: {{ .Values.serving.replicaCount }}
+  selector:
+    matchLabels:
+      {{- include "legal-llm.selectorLabels" . | nindent 6 }}
+      app: serving
+  template:
+    metadata:
+      labels:
+        {{- include "legal-llm.selectorLabels" . | nindent 8 }}
+        app: serving
+    spec:
+      {{- with .Values.serving.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.serving.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      containers:
+      - name: serving
+        image: {{ .Values.serving.image.registry }}/{{ .Values.serving.image.repository }}:{{ .Values.serving.image.tag }}
+        ports:
+        - containerPort: 8080
+        env:
+        - name: SERVE_MODE
+          value: "vllm"
+        - name: SERVE_MODEL_NAME
+          value: "legal-llm"
+        - name: SERVE_MODEL_STAGE
+          value: "Production"
+        - name: RAG_TOP_K
+          value: "5"
+        resources:
+          {{- toYaml .Values.serving.resources | nindent 10 }}
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+          initialDelaySeconds: 60
+          periodSeconds: 30
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+          initialDelaySeconds: 30
+          periodSeconds: 10

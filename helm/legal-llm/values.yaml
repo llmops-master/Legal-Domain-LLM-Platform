@@ -1,0 +1,179 @@
+# Default values for legal-llm.
+# This is a YAML-formatted file.
+# Declare variables to be passed into your templates.
+
+# Global settings
+global:
+  imageRegistry: ""
+  imagePullSecrets: []
+  storageClass: "standard"
+
+# Namespace
+namespace:
+  name: legal-llm
+  create: true
+
+# PostgreSQL
+postgresql:
+  enabled: true
+  image:
+    registry: docker.io
+    repository: postgres
+    tag: "15-alpine"
+  auth:
+    username: legal_user
+    database: legal_llm
+    existingSecret: legal-llm-secrets
+    secretKeys:
+      adminPasswordKey: postgres-password
+  persistence:
+    enabled: true
+    size: 50Gi
+
+# MinIO
+minio:
+  enabled: true
+  image:
+    registry: docker.io
+    repository: minio/minio
+    tag: latest
+  auth:
+    rootUser: minioadmin
+    rootPassword: minioadmin
+    existingSecret: legal-llm-secrets
+  persistence:
+    enabled: true
+    size: 100Gi
+
+# Qdrant
+qdrant:
+  enabled: true
+  image:
+    registry: docker.io
+    repository: qdrant/qdrant
+    tag: latest
+  persistence:
+    enabled: true
+    size: 50Gi
+
+# Serving
+serving:
+  enabled: true
+  image:
+    registry: your-registry.com
+    repository: legal-llm-serving
+    tag: latest
+  replicaCount: 1
+  autoscaling:
+    enabled: true
+    minReplicas: 1
+    maxReplicas: 5
+    targetCPUUtilizationPercentage: 70
+    targetMemoryUtilizationPercentage: 80
+  resources:
+    requests:
+      memory: 2Gi
+      cpu: 1
+      nvidia.com/gpu: 1
+    limits:
+      memory: 8Gi
+      cpu: 4
+      nvidia.com/gpu: 1
+  nodeSelector:
+    accelerator: nvidia-tesla-v100
+  tolerations:
+  - key: "nvidia.com/gpu"
+    operator: "Exists"
+    effect: "NoSchedule"
+
+# Web UI
+web:
+  enabled: true
+  image:
+    registry: your-registry.com
+    repository: legal-llm-web
+    tag: latest
+  replicaCount: 2
+  resources:
+    requests:
+      memory: 256Mi
+      cpu: 200m
+    limits:
+      memory: 512Mi
+      cpu: 500m
+
+# Monitoring
+monitoring:
+  prometheus:
+    enabled: true
+    image:
+      registry: docker.io
+      repository: prom/prometheus
+      tag: latest
+    persistence:
+      enabled: true
+      size: 20Gi
+  grafana:
+    enabled: true
+    image:
+      registry: docker.io
+      repository: grafana/grafana
+      tag: latest
+    adminPassword: admin
+    persistence:
+      enabled: true
+      size: 10Gi
+  elasticsearch:
+    enabled: true
+    image:
+      registry: docker.elastic.co/elasticsearch/elasticsearch
+      tag: "8.11.0"
+    persistence:
+      enabled: true
+      size: 50Gi
+
+# Ingress
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    cert-manager.io/cluster-issuer: "letsencrypt-prod"
+  hosts:
+    - host: api.legal-llm.example.com
+      paths:
+        - path: /
+          pathType: Prefix
+          service:
+            name: serving
+            port:
+              number: 8080
+    - host: app.legal-llm.example.com
+      paths:
+        - path: /
+          pathType: Prefix
+          service:
+            name: web
+            port:
+              number: 3000
+  tls:
+    - secretName: legal-llm-tls
+      hosts:
+        - api.legal-llm.example.com
+        - app.legal-llm.example.com
+
+# Backup
+backup:
+  enabled: true
+  postgresql:
+    schedule: "0 2 * * *"
+  qdrant:
+    schedule: "0 3 * * *"
+
+# Security
+security:
+  networkPolicy:
+    enabled: true
+  podSecurityPolicy:
+    enabled: true

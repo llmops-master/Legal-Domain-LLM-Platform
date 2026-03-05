@@ -1,0 +1,17 @@
+apiVersion: v2
+name: legal-llm
+description: A Helm chart for Legal Domain LLM Platform
+type: application
+version: 1.0.0
+appVersion: "1.0.0"
+keywords:
+  - legal
+  - llm
+  - ai
+  - rag
+home: https://github.com/your-org/legal-llm-platform
+sources:
+  - https://github.com/your-org/legal-llm-platform
+maintainers:
+  - name: Legal LLM Team
+    email: team@legal-llm.com
