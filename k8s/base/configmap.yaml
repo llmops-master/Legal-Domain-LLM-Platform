@@ -1,0 +1,51 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: legal-llm-config
+  namespace: legal-llm
+data:
+  # Database
+  DATABASE_URL: "postgresql://legal_user:$(POSTGRES_PASSWORD)@postgres-service.legal-llm.svc.cluster.local:5432/legal_llm"
+  DATABASE_POOL_SIZE: "10"
+
+  # Storage
+  STORAGE_PROVIDER: "minio"
+  STORAGE_ENDPOINT: "minio-service.legal-llm.svc.cluster.local:9000"
+  STORAGE_ACCESS_KEY: "$(MINIO_ACCESS_KEY)"
+  STORAGE_SECRET_KEY: "$(MINIO_SECRET_KEY)"
+
+  # Vector Database
+  VECTOR_DB_PROVIDER: "qdrant"
+  VECTOR_DB_URL: "http://qdrant-service.legal-llm.svc.cluster.local:6333"
+  VECTOR_EMBEDDING_MODEL: "all-MiniLM-L6-v2"
+  VECTOR_EMBEDDING_DIMENSION: "384"
+
+  # Chunking
+  CHUNK_SIZE: "512"
+  CHUNK_OVERLAP: "50"
+
+  # Model Serving
+  MODEL_SERVING_URL: "http://serving-service.legal-llm.svc.cluster.local:8080"
+  MODEL_DEFAULT_TEMPERATURE: "0.7"
+  MODEL_MAX_TOKENS: "2000"
+
+  # Serving
+  SERVE_MODE: "vllm"
+  SERVE_MODEL_NAME: "legal-llm"
+  SERVE_MODEL_STAGE: "Production"
+  RAG_TOP_K: "5"
+
+  # Monitoring
+  PROMETHEUS_ENABLED: "true"
+  GRAFANA_URL: "http://grafana-service.legal-llm.svc.cluster.local:3000"
+  ELASTICSEARCH_HOST: "elasticsearch-service.legal-llm.svc.cluster.local"
+  ELASTICSEARCH_PORT: "9200"
+  ENABLE_PII_REDACTION: "true"
+
+  # Security
+  SECRET_KEY: "$(JWT_SECRET)"
+  ALGORITHM: "HS256"
+  ACCESS_TOKEN_EXPIRE_MINUTES: "30"
+
+  # Logging
+  LOG_LEVEL: "INFO"

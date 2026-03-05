@@ -1,0 +1,55 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: qdrant-backup
+  namespace: legal-llm
+spec:
+  schedule: "0 3 * * *"  # Daily at 3 AM
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          serviceAccountName: legal-llm-sa
+          containers:
+          - name: qdrant-backup
+            image: qdrant/qdrant:latest
+            command:
+            - /bin/sh
+            - -c
+            - |
+              # Create snapshot
+              curl -X POST http://qdrant-service.legal-llm.svc.cluster.local:6333/snapshots/create \
+                -H "Content-Type: application/json" \
+                -d '{"collection_name": "legal_documents"}' > snapshot.json
+
+              SNAPSHOT_NAME=$(cat snapshot.json | jq -r '.result.name')
+
+              # Download snapshot
+              curl http://qdrant-service.legal-llm.svc.cluster.local:6333/snapshots/download \
+                -H "Content-Type: application/json" \
+                -d "{\"collection_name\": \"legal_documents\", \"snapshot_name\": \"$SNAPSHOT_NAME\"}" \
+                --output /backup/qdrant_snapshot_$SNAPSHOT_NAME.tar
+
+              # Upload to MinIO
+              apk add --no-cache curl
+              curl -X PUT -H "Content-Type: application/octet-stream" \
+                --data-binary @/backup/qdrant_snapshot_$SNAPSHOT_NAME.tar \
+                "http://$(MINIO_ACCESS_KEY):$(MINIO_SECRET_KEY)@minio-service.legal-llm.svc.cluster.local:9000/backup/qdrant_snapshot_$SNAPSHOT_NAME.tar"
+            env:
+            - name: MINIO_ACCESS_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: legal-llm-secrets
+                  key: minio-access-key
+            - name: MINIO_SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: legal-llm-secrets
+                  key: minio-secret-key
+            volumeMounts:
+            - name: backup-storage
+              mountPath: /backup
+          volumes:
+          - name: backup-storage
+            emptyDir: {}
+          restartPolicy: OnFailure

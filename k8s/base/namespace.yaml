@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: legal-llm
+  labels:
+    name: legal-llm
+    app: legal-llm-platform
